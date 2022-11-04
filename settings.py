@@ -4,8 +4,8 @@ SESSION_CONFIGS = [
     dict(
         name='belief_survey',
         display_name='Survey on Belief Updating',
-        app_sequence=['Intro', 'belief_survey', 'questionnaire'],
-        num_demo_participants=40,
+        app_sequence=['Intro', 'belief_survey_aggregate', 'questionnaire'],
+        num_demo_participants=5,
     ),
 ]
 
@@ -20,12 +20,13 @@ SESSION_CONFIG_DEFAULTS = dict(
 )
 
 PARTICIPANT_FIELDS = ['signals',
-                      'ball',
-                      'ball_extra',
-                      'prev_verifications',
-                      'verification_balls',
-                      'verification_rounds',
-                      'belief_q']
+                      #'ball',
+                      #'ball_extra',
+                      #'prev_verifications',
+                      #'verification_balls',
+                      #'verification_rounds',
+                      #'belief_q',
+                      'aggregate_balls']
 SESSION_FIELDS = []
 
 # ISO-639 code

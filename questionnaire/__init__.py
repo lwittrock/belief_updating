@@ -24,7 +24,6 @@ class Group(BaseGroup):
 
 class Player(BasePlayer):
     # Belief Questions TO ADD MORE HERE
-    open_feedback = models.LongStringField(doc='Open ended description of what a subject did and why.')
     belief_strategy = models.IntegerField(doc='Strategy subjects followed to make guesses',
                                           label='What method did you mainly use to arrive at some estimate?',
                                           choices=[
@@ -147,23 +146,8 @@ class Transition(Page):
 
 class BeliefQuestions(Page):
     form_model = 'player'
-    form_fields = ['belief_strategy', 'open_feedback', 'belief_optimal', 'belief_fake_blue', 'belief_fake_red']
+    form_fields = ['belief_strategy', 'belief_optimal', 'belief_fake_blue', 'belief_fake_red']
 
-    def vars_for_template(player: Player):
-        belief_q_label = 'Tell us more about one example round you saw during the study. In round ' \
-                         + str(player.participant.belief_q[0]) + \
-                         ' you saw a ' \
-                         + str(player.participant.belief_q[1]) + \
-                         ' ball and reported a ' \
-                         + str(player.participant.belief_q[2]) + \
-                         '% chance of the selected urn being red. ' \
-                         'In the next round you learnt that the previously drawn ball was ' \
-                         + str(player.participant.belief_q[4]) + \
-                         '. You then reported ' \
-                         + str(player.participant.belief_q[5]) + \
-                         '%. What were your thoughts for making that report?'
-
-        return {'belief_q_label': belief_q_label}
 
 class CRT(Page):
     form_model = 'player'
