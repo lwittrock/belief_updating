@@ -4,11 +4,10 @@ SESSION_CONFIGS = [
     dict(
         name='belief_survey',
         display_name='Survey on Belief Updating',
-        app_sequence=['Intro', 'belief_survey_aggregate', 'questionnaire'],
+        app_sequence=['Intro', 'belief_survey', 'questionnaire'],
         num_demo_participants=5,
     ),
 ]
-
 
 # if you set a property in SESSION_CONFIG_DEFAULTS, it will be inherited by all configs
 # in SESSION_CONFIGS, except those that explicitly override it.
@@ -20,13 +19,9 @@ SESSION_CONFIG_DEFAULTS = dict(
 )
 
 PARTICIPANT_FIELDS = ['signals',
-                      #'ball',
-                      #'ball_extra',
-                      #'prev_verifications',
-                      #'verification_balls',
-                      #'verification_rounds',
-                      #'belief_q',
-                      'aggregate_balls']
+                      # 'ball', 'ball_extra', 'prev_verifications', 'verification_balls', 'verification_rounds', 'belief_q'
+                      'aggregate_balls'
+                      ]
 SESSION_FIELDS = []
 
 # ISO-639 code
@@ -42,7 +37,6 @@ ADMIN_PASSWORD = environ.get('OTREE_ADMIN_PASSWORD')
 DEMO_PAGE_INTRO_HTML = """ """
 
 SECRET_KEY = '7277142838663'
-
 
 ROOMS = [
     dict(
