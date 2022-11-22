@@ -4,7 +4,6 @@ class PlayerBot(Bot):
     def play_round(self):
         yield Transition
         yield BeliefQuestions, dict(belief_strategy=4,
-                                    open_feedback='I played pretty randomly',
                                     belief_optimal=8,
                                     belief_fake_blue=100,
                                     belief_fake_red=0)
@@ -18,4 +17,3 @@ class PlayerBot(Bot):
                                  occ=5,
                                  country='NL',
                                  prob_fam=4)
-        yield FinalPage

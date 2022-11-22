@@ -130,10 +130,10 @@ def creating_session(subsession: Subsession):
     # All possible signals
     sig_blue = ["blue", '', 'img/blue_ball_q.png']
     sig_red = ["red", '', 'img/red_ball_q.png']
-    sig_blue_true = ["blue", "true", 'img/blue_ball_i.png']
-    sig_blue_fake = ["blue", "fake", 'img/blue_ball_u.png']
-    sig_red_true = ["red", "true", 'img/red_ball_i.png']
-    sig_red_fake = ["red", "fake", 'img/red_ball_u.png']
+    sig_blue_true = ["blue", "informative", 'img/blue_ball_i.png']
+    sig_blue_fake = ["blue", "uninformative", 'img/blue_ball_u.png']
+    sig_red_true = ["red", "informative", 'img/red_ball_i.png']
+    sig_red_fake = ["red", "uninformative", 'img/red_ball_u.png']
 
     # Randomizing urn and signals for each participant
     if subsession.round_number == 1:
