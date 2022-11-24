@@ -121,8 +121,8 @@ def creating_session(subsession: Subsession):
 
     # red ball in round r - true or not
     def ball_red(r):
-        if (player.in_round(r).urn == 1 and draw < a + c) or \
-                (player.in_round(r).urn == 0 and draw < b + d):
+        if (player.in_round(r).urn == 1 and draw_ball < a + c) or \
+                (player.in_round(r).urn == 0 and draw_ball < b + d):
             return True
         else:
             return False
@@ -130,10 +130,10 @@ def creating_session(subsession: Subsession):
     # All possible signals
     sig_blue = ["blue", '', 'img/blue_ball_q.png']
     sig_red = ["red", '', 'img/red_ball_q.png']
-    sig_blue_true = ["blue", "informative", 'img/blue_ball_i.png']
-    sig_blue_fake = ["blue", "uninformative", 'img/blue_ball_u.png']
-    sig_red_true = ["red", "informative", 'img/red_ball_i.png']
-    sig_red_fake = ["red", "uninformative", 'img/red_ball_u.png']
+    sig_blue_inf = ["blue", "informative", 'img/blue_ball_i.png']
+    sig_blue_uninf = ["blue", "uninformative", 'img/blue_ball_u.png']
+    sig_red_inf = ["red", "informative", 'img/red_ball_i.png']
+    sig_red_uninf = ["red", "uninformative", 'img/red_ball_u.png']
 
     # Randomizing urn and signals for each participant
     if subsession.round_number == 1:
@@ -163,7 +163,9 @@ def creating_session(subsession: Subsession):
                 player.in_round(i).pay_round = player.in_round(1).pay_round
                 player.in_round(i).treat = player.in_round(1).treat
 
-                draw = random.uniform(0, 1)
+                draw_ball = random.uniform(0, 1)
+                draw_inf = random.uniform(0, 1)
+
                 # for regular rounds randomize signal (blue / red) given urn distribution and urn draw
                 if i not in participant.aggregate_balls:
 
@@ -175,17 +177,17 @@ def creating_session(subsession: Subsession):
                 # for aggregate rounds randomize signal and informative/uninformative.
                 else:
 
-                    if ball_red(i) and draw < Constants.prob_fake:
-                        participant.signals.append(sig_red_fake)
+                    if ball_red(i) and draw_inf < Constants.prob_fake:
+                        participant.signals.append(sig_red_uninf)
 
-                    elif ball_red(i) and draw > Constants.prob_fake:
-                        participant.signals.append(sig_red_true)
+                    elif ball_red(i) and draw_inf > Constants.prob_fake:
+                        participant.signals.append(sig_red_inf)
 
-                    elif not ball_red(i) and draw < Constants.prob_fake:
-                        participant.signals.append(sig_blue_fake)
+                    elif not ball_red(i) and draw_inf < Constants.prob_fake:
+                        participant.signals.append(sig_blue_uninf)
 
-                    elif not ball_red(i) and draw > Constants.prob_fake:
-                        participant.signals.append(sig_blue_true)
+                    elif not ball_red(i) and draw_inf > Constants.prob_fake:
+                        participant.signals.append(sig_blue_inf)
 
             print(participant.aggregate_balls)  # to check
             print(participant.signals)
