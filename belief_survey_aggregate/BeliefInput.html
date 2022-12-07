@@ -142,18 +142,22 @@
     <p>
         <b>New Information:</b>
         <br>
+
+        A <b>{{ player.ball }}</b> ball was drawn from the black box.
+
         {% if player.round_number in player.participant.aggregate_balls %}
+            It is one of the
+
             {% if player.check == 'informative' %}
-                An <b>informative</b>
+                4 <b>informative</b>
             {% else %}
-                An <b>uninformative</b>
+                6 <b>uninformative</b>
             {% endif %}
-        {% else %}
-            A
+
+            balls:
         {% endif %}
 
-        <b>{{ player.ball }}</b> ball was drawn from the black box: &nbsp;
-        <img src="{{ static pic_current }}" width="40" height="auto"/> &nbsp;
+         &nbsp;<img src="{{ static pic_current }}" width="40" height="auto"/> &nbsp;
 
         It is put back into the box with the other balls.
 
