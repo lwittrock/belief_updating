@@ -2,6 +2,9 @@ from . import *
 
 class PlayerBot(Bot):
     def play_round(self):
+
+        yield MemoryQuestions, dict(belief_memory1=23,
+                                    belief_memory2=32)
         yield Transition
         yield BeliefQuestions, dict(belief_strategy=4,
                                     belief_optimal=8,
