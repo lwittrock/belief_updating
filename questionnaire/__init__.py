@@ -23,7 +23,22 @@ class Group(BaseGroup):
 
 
 class Player(BasePlayer):
-    # Belief Questions TO ADD MORE HERE
+
+    # Memory questions
+    belief_memory1 = models.IntegerField(doc='',
+                                          label='At the end of the previous/last round (Round 9), what did you '
+                                                'think were the chances (in %) that the RED URN was picked in the '
+                                                'beginning?',
+                                          min=0,
+                                          max=100)
+    belief_memory2 = models.IntegerField(doc='',
+                                          label='At the end of the second to last round (Round 8), what did you think '
+                                                'were the chances (in %) that the RED URN was picked in the '
+                                                'beginning?',
+                                          min=0,
+                                          max=100)
+
+    # Belief Questions
     belief_strategy = models.IntegerField(doc='Strategy subjects followed to make guesses',
                                           label='What method did you mainly use to arrive at some estimate?',
                                           choices=[
@@ -140,6 +155,11 @@ class Player(BasePlayer):
 
 
 # PAGES
+class MemoryQuestions(Page):
+    form_model = 'player'
+    form_fields = ['belief_memory1', 'belief_memory2']
+
+
 class Transition(Page):
     pass
 
@@ -164,4 +184,4 @@ class FinalPage(Page):
     pass
 
 
-page_sequence = [Transition, BeliefQuestions, CRT, Demographics, FinalPage]
+page_sequence = [MemoryQuestions, Transition, BeliefQuestions, CRT, Demographics, FinalPage]
