@@ -95,22 +95,45 @@
         <br>
         <p>
             This study has {{ Constants.num_rounds }} rounds in total.
-            In each round a ball is drawn from the black box and you will get one of two possible hints:
+            In each round a ball is drawn from the black box and you will get one of
+            {% if player.treat_ball_shown == 0 %}
+                three
+            {% else %}
+                two
+            {% endif %}
+            possible hints:
             <ul>
                 <li>
                     You are <b>told only the color</b> of the ball.
                     The ball is put back into the box together with the other 9 balls.
                     You do not know if the ball is informative or uninformative.
-                    <i>Example:</i> A red ball is drawn from the box. &nbsp;
+                    <i>Example:</i> A red ball was drawn from the box. &nbsp;
                     <img src="{{ static 'img/red_ball_q.png' }}" width="40" height="auto"/>
                 </li>
-                <li>
-                    You are <b>told the color and the letter</b> on the ball.
-                    The ball is put back into the box together with the other 9 balls.
-                    You know if the ball is informative or entirely uninformative.
-                    <i>Example:</i> A red ball is drawn from the box. It is one of the 4 informative balls: &nbsp;
-                    <img src="{{ static 'img/red_ball_i.png' }}" width="40" height="auto"/>
-                </li>
+                {% if player.treat_ball_shown == 0 %}
+                    <li>
+                        You are <b>told that the drawn ball is uninformative</b>.
+                        The color of the ball is not shown to you.
+                        The ball is put back into the box together with the other 9 balls.
+                        <i>Example:</i> One of the 6 uninformative balls (with unknown color) was drawn from the box: &nbsp;
+                        <img src="{{ static 'img/u.png' }}" width="40" height="auto"/>
+                    </li>
+                    <li>
+                        You are <b>told that the drawn ball is informative</b>.
+                        You also see the color of the ball.
+                        The ball is put back into the box together with the other 9 balls.
+                        <i>Example:</i> A red ball was drawn from the box. It is one of the 4 informative balls: &nbsp;
+                        <img src="{{ static 'img/red_ball_i.png' }}" width="40" height="auto"/>
+                    </li>
+                {% else %}
+                    <li>
+                        You are <b>told the color and the letter</b> on the ball.
+                        The ball is put back into the box together with the other 9 balls.
+                        You know if the ball is informative or entirely uninformative.
+                        <i>Example:</i> A red ball was drawn from the box. It is one of the 4 informative balls: &nbsp;
+                        <img src="{{ static 'img/red_ball_i.png' }}" width="40" height="auto"/>
+                    </li>
+                {% endif %}
             </ul>
         </p>
         <p>

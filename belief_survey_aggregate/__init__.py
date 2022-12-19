@@ -19,7 +19,8 @@ class Constants(BaseConstants):
     prob_fake = 0.6  # distribution of balls in box (i.e. 6 out of 10 balls in box are uninformative)
     prob_box = 0.5  # distribution of non-urn balls (i.e. uninformative ball distribution 3-3)
     num_rounds = 9  # number of balls shown
-    aggregates = [[2, 3, 4], [3, 4, 5], [4, 5, 6], [5, 6, 7], [6, 7, 8]]  # Rounds in which color and reliability are shown
+    aggregates = [[2, 3, 4], [3, 4, 5], [4, 5, 6], [5, 6, 7],
+                  [6, 7, 8]]  # Rounds in which color and reliability are shown
     scoring_rule_factor = 3
 
     # test questions
@@ -47,7 +48,8 @@ class Constants(BaseConstants):
     ]
     test6_label = '6. What is our policy on deception?'
     test6_choices = [
-        [1, 'We apply a strict no-deception rule, meaning that everything you see written during the study is correct.'],
+        [1,
+         'We apply a strict no-deception rule, meaning that everything you see written during the study is correct.'],
         [2, 'We may provide you with false information if this is to our benefit.'],
         [3, 'We may provide you with false information to simplify explanations']
     ]
@@ -93,7 +95,8 @@ class Player(BasePlayer):
     test_correct = models.IntegerField(doc='Number of correct test questions')
 
     # Treatment variable
-    treat = models.IntegerField(doc='Variable indicating treatment')
+    treat = models.IntegerField(doc='Variable indicating treatment for display of information')
+    treat_ball_shown = models.IntegerField(doc='Variable indicating if for uninformative balls the color is displayed')
 
     # Variables for urn, signals and belief input
     urn = models.IntegerField(doc='Randomly generated urn color, 0=blue and 1=red')
@@ -111,6 +114,7 @@ class Player(BasePlayer):
     info_button_clicks = models.IntegerField(doc='Number of times clicked background instruction button')
     minus_button_clicks = models.IntegerField(doc='Number of times clicked on minus button to adjust belief report')
     plus_button_clicks = models.IntegerField(doc='Number of times clicked on plus button to adjust belief report')
+
 
 def creating_session(subsession: Subsession):
     # Calculating probabilities given the input parameters
@@ -135,6 +139,9 @@ def creating_session(subsession: Subsession):
     sig_red_inf = ["red", "informative", 'img/red_ball_i.png']
     sig_red_uninf = ["red", "uninformative", 'img/red_ball_u.png']
 
+    sig_uninf = ["", "uninformative", 'img/u.png']
+
+
     # Randomizing urn and signals for each participant
     if subsession.round_number == 1:
         for player in subsession.get_players():
@@ -147,8 +154,9 @@ def creating_session(subsession: Subsession):
             participant.aggregate_balls = random.choice(Constants.aggregates)
 
             # Randomizing treatment
-            player.treat = random.randint(1,
-                                          3)  # 1: hist, no prev belief. 2: no hist, prev belief. 3: hist and prev belief
+            player.treat = random.randint(1, 3)  # 1: hist, no prev belief. 2: no hist, prev belief. 3: hist and prev belief
+
+            player.treat_ball_shown = random.randint(0, 1)  # 0: not shown. 1: ball color shown
 
             # Random pay round
             player.pay_round = random.randint(1, Constants.num_rounds)
@@ -162,6 +170,7 @@ def creating_session(subsession: Subsession):
                 player.in_round(i).urn = player.in_round(1).urn
                 player.in_round(i).pay_round = player.in_round(1).pay_round
                 player.in_round(i).treat = player.in_round(1).treat
+                player.in_round(i).treat_ball_shown = player.in_round(1).treat_ball_shown
 
                 draw_ball = random.uniform(0, 1)
                 draw_inf = random.uniform(0, 1)
@@ -177,17 +186,31 @@ def creating_session(subsession: Subsession):
                 # for aggregate rounds randomize signal and informative/uninformative.
                 else:
 
-                    if ball_red(i) and draw_inf < Constants.prob_fake:
-                        participant.signals.append(sig_red_uninf)
+                    # for uninformative balls depending on treatment.
+                    if player.treat_ball_shown == 1:
 
-                    elif ball_red(i) and draw_inf > Constants.prob_fake:
-                        participant.signals.append(sig_red_inf)
+                        if ball_red(i) and draw_inf < Constants.prob_fake:
+                            participant.signals.append(sig_red_uninf)
 
-                    elif not ball_red(i) and draw_inf < Constants.prob_fake:
-                        participant.signals.append(sig_blue_uninf)
+                        elif not ball_red(i) and draw_inf < Constants.prob_fake:
+                            participant.signals.append(sig_blue_uninf)
 
-                    elif not ball_red(i) and draw_inf > Constants.prob_fake:
-                        participant.signals.append(sig_blue_inf)
+                        elif ball_red(i) and draw_inf > Constants.prob_fake:
+                            participant.signals.append(sig_red_inf)
+
+                        elif not ball_red(i) and draw_inf > Constants.prob_fake:
+                            participant.signals.append(sig_blue_inf)
+
+                    else:
+
+                        if draw_inf < Constants.prob_fake:
+                            participant.signals.append(sig_uninf)
+
+                        elif ball_red(i) and draw_inf > Constants.prob_fake:
+                            participant.signals.append(sig_red_inf)
+
+                        elif not ball_red(i) and draw_inf > Constants.prob_fake:
+                            participant.signals.append(sig_blue_inf)
 
             print(participant.aggregate_balls)  # to check
             print(participant.signals)
@@ -321,7 +344,6 @@ class BeliefInput(Page):
         def pic_displayed(i):
             if player.round_number >= i:
                 pic = player.participant.signals[i - 1][2]
-
             else:
                 pic = 'img/blank_png.png'
             return pic
@@ -337,6 +359,13 @@ class BeliefInput(Page):
         prev_belief = ''
         if player.round_number > 1:
             prev_belief = player.in_round(player.round_number - 1).belief
+
+        # Uninformative signal without ball
+        if player.check == 'uninformative' and player.treat_ball_shown == 0:
+            uninf_no_ball = 1
+        else:
+            uninf_no_ball = 0
+
 
         # pictures displayed in history table
         pic1 = pic_displayed(1)
@@ -363,6 +392,7 @@ class BeliefInput(Page):
 
             'prev_belief': prev_belief,
             'pic_current': pic_current,
+            'uninf_no_ball': uninf_no_ball,
         }
 
     @staticmethod

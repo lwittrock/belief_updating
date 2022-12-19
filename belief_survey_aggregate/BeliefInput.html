@@ -143,21 +143,30 @@
         <b>New Information:</b>
         <br>
 
-        A <b>{{ player.ball }}</b> ball was drawn from the black box.
+        {% if uninf_no_ball == 0 %}
 
-        {% if player.round_number in player.participant.aggregate_balls %}
-            It is one of the
+            A <b>{{ player.ball }}</b> ball was drawn from the black box.
 
-            {% if player.check == 'informative' %}
-                4 <b>informative</b>
-            {% else %}
-                6 <b>uninformative</b>
+            {% if player.round_number in player.participant.aggregate_balls%}
+                It is one of the
+
+                {% if player.check == 'informative' %}
+                    4 <b>informative</b>
+                {% else %}
+                    6 <b>uninformative</b>
+                {% endif %}
+
+                balls:
             {% endif %}
 
-            balls:
-        {% endif %}
+             &nbsp;<img src="{{ static pic_current }}" width="40" height="auto"/> &nbsp;
 
-         &nbsp;<img src="{{ static pic_current }}" width="40" height="auto"/> &nbsp;
+        {% else %}
+
+            One of the 6 <b>uninformative</b> balls (with unknown color) was drawn from the black box:
+            <img src="{{ static pic_current }}" width="40" height="auto"/> &nbsp;
+
+        {% endif %}
 
         It is put back into the box with the other balls.
 
