@@ -156,7 +156,7 @@ def creating_session(subsession: Subsession):
             # Randomizing treatment
             player.treat = random.randint(1, 3)  # 1: hist, no prev belief. 2: no hist, prev belief. 3: hist and prev belief
 
-            player.treat_ball_shown = random.randint(0, 1)  # 0: not shown. 1: ball color shown
+            player.treat_ball_shown = 1  #random.randint(0, 1)  # 0: not shown. 1: ball color shown
 
             # Random pay round
             player.pay_round = random.randint(1, Constants.num_rounds)
