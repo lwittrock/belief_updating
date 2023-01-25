@@ -9,3 +9,6 @@ Overview for the different files:
 * 'belief_survey_aggregate' is a second treatment with combined signals.
 * 'Intro' serves as the introduction for any experiment with Prolific subjects.
 * 'questionnaire' contains standard demographic questions.
+
+The most recent version of the working paper for this project can be found here:
+http://www.larswittrock.eu/files/UpdatingMisinformation.pdf.
