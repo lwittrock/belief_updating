@@ -5,13 +5,19 @@ import math
 author = 'Lars Wittrock'
 
 doc = """
-This app presents participants with information and asks for probabilistic beliefs.
+Experiment 1 (ex-post verification). Belief-updating task with 12 rounds:
+9 rounds in which a ball of unknown type ("?") is drawn, plus 3 extra
+"verification" rounds that reveal whether the previous ball was informative or
+uninformative. In each round participants report P(red urn).
 """
 
 
 class Constants(BaseConstants):
     # From Otree
-    name_in_url = 'guessing_survey'
+    # Was 'guessing_survey' when Experiment 1 ran; renamed so that it can be in
+    # settings.py next to belief_survey_aggregate (which uses 'guessing_survey').
+    # Only affects the page URL, not the data.
+    name_in_url = 'guessing_survey_verification'
     players_per_group = None
 
     # Main inputs
@@ -51,7 +57,7 @@ class Constants(BaseConstants):
         [2, 'We may provide you with false information if this is to our benefit.'],
         [3, 'We may provide you with false information to simplify explanations']
     ]
-    test_questions_solution = [1, 2, 3, 3, 3, 1]  # Correct answers to the 4 test questions. TO UPDATE
+    test_questions_solution = [1, 2, 3, 3, 3, 1]  # Correct answers to the 6 test questions.
     test_questions_required = 5  # Number of correct test questions required to proceed with experiment.
 
     # Implied inputs
@@ -96,17 +102,17 @@ class Player(BasePlayer):
     test_correct = models.IntegerField(doc='Number of correct test questions')
 
     # Treatment variable
-    treat = models.IntegerField(doc='Variable indicating treatment')
+    treat = models.IntegerField(doc='Display treatment: 1 = history of balls, no previous belief; 2 = no history, previous belief; 3 = history and previous belief')
 
     # Variables for urn, signals and belief input
     urn = models.IntegerField(doc='Randomly generated urn color, 0=blue and 1=red')
-    ball = models.StringField(doc='Ball color shown')
-    verification = models.StringField(doc='Fake/confirm signal')
-    belief = models.IntegerField(doc='Reported belief p(R)')
+    ball = models.StringField(doc='Color of the ball shown this round (red/blue); in verification rounds the color of the ball being verified')
+    verification = models.StringField(doc='Empty in regular rounds; in verification rounds: true = previous ball was informative, fake = it was uninformative')
+    belief = models.IntegerField(doc='Reported belief that the red urn was selected, in % (0-100)')
 
     # Round variables
     verify_round = models.BooleanField(doc='True/false variable indicating verification rounds')
-    pay_round = models.IntegerField(doc='Randomly chosen payoff round')
+    pay_round = models.IntegerField(doc='Randomly chosen round whose belief is paid (1-12)')
 
     # Variables for additional indep variables
     sr_button_clicks = models.IntegerField(
@@ -201,8 +207,6 @@ def creating_session(subsession: Subsession):
                         participant.signals.append(sig_blue_true)
                         participant.ball_extra.append(sig_blue_true)
 
-            print(participant.verification_balls)  # to check
-            print(participant.signals)
 
             # Creating vector of previous verifications - same length as participant.ball - used for ball display later
             participant.prev_verifications = []
@@ -418,7 +422,6 @@ class BeliefInput(Page):
                                     player.in_round(r).belief
                                     ]
 
-            print(participant.belief_q)
 
 
 # Sequence of pages to be displayed
