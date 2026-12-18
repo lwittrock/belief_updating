@@ -5,7 +5,10 @@ import math
 author = 'Lars Wittrock'
 
 doc = """
-This app presents participants with information and asks for probabilistic beliefs.
+Experiment 2 (combined signals). Belief-updating task with 9 rounds. In each
+round a ball is drawn; in 3 consecutive randomly chosen rounds
+(participant.aggregate_balls) the ball is shown together with whether it is
+informative or uninformative. In each round participants report P(red urn).
 """
 
 
@@ -53,7 +56,7 @@ class Constants(BaseConstants):
         [2, 'We may provide you with false information if this is to our benefit.'],
         [3, 'We may provide you with false information to simplify explanations']
     ]
-    test_questions_solution = [1, 2, 3, 3, 3, 1]  # Correct answers to the 4 test questions.
+    test_questions_solution = [1, 2, 3, 3, 3, 1]  # Correct answers to the 6 test questions.
     test_questions_required = 5  # Number of correct test questions required to proceed with experiment.
 
 
@@ -95,18 +98,18 @@ class Player(BasePlayer):
     test_correct = models.IntegerField(doc='Number of correct test questions')
 
     # Treatment variable
-    treat = models.IntegerField(doc='Variable indicating treatment for display of information')
-    treat_ball_shown = models.IntegerField(doc='Variable indicating if for uninformative balls the color is displayed')
+    treat = models.IntegerField(doc='Display treatment: 1 = history of balls, no previous belief; 2 = no history, previous belief; 3 = history and previous belief')
+    treat_ball_shown = models.IntegerField(doc='1 = color of uninformative balls is shown; 0 = only shown that the ball is uninformative. Random 0/1 from 19 Dec 2022, fixed at 1 from 11 Jan 2023')
 
     # Variables for urn, signals and belief input
     urn = models.IntegerField(doc='Randomly generated urn color, 0=blue and 1=red')
-    ball = models.StringField(doc='Ball color shown')
-    check = models.StringField(doc='fake or true')
-    belief = models.IntegerField(doc='Reported belief p(R)')
+    ball = models.StringField(doc='Color of the ball shown this round (red/blue; empty if an uninformative ball is shown without color)')
+    check = models.StringField(doc='Empty in regular rounds; in aggregate rounds: informative or uninformative')
+    belief = models.IntegerField(doc='Reported belief that the red urn was selected, in % (0-100)')
 
     # Round variables
     aggregate_round = models.BooleanField(doc='True/false variable indicating aggregate rounds')
-    pay_round = models.IntegerField(doc='Randomly chosen payoff round')
+    pay_round = models.IntegerField(doc='Randomly chosen round whose belief is paid (1-9)')
 
     # Variables for additional indep variables
     sr_button_clicks = models.IntegerField(
@@ -156,7 +159,9 @@ def creating_session(subsession: Subsession):
             # Randomizing treatment
             player.treat = random.randint(1, 3)  # 1: hist, no prev belief. 2: no hist, prev belief. 3: hist and prev belief
 
-            player.treat_ball_shown = 1  #random.randint(0, 1)  # 0: not shown. 1: ball color shown
+            # 0: color of uninformative balls not shown. 1: color shown.
+            # Was random.randint(0, 1) until 11 Jan 2023; fixed at 1 afterwards.
+            player.treat_ball_shown = 1
 
             # Random pay round
             player.pay_round = random.randint(1, Constants.num_rounds)
@@ -212,8 +217,6 @@ def creating_session(subsession: Subsession):
                         elif not ball_red(i) and draw_inf > Constants.prob_fake:
                             participant.signals.append(sig_blue_inf)
 
-            print(participant.aggregate_balls)  # to check
-            print(participant.signals)
 
     for player in subsession.get_players():
 

@@ -4,7 +4,9 @@ import pytz
 author = 'Lars Wittrock'
 
 doc = """
-Post experiment survey - meant after belief survey.
+Post-experiment survey, shown after the belief-updating task: memory questions
+(added Dec 2022 for Experiment 2), questions on beliefs/strategy, CRT and
+demographics. The final page links back to Prolific.
 """
 
 
@@ -25,13 +27,13 @@ class Group(BaseGroup):
 class Player(BasePlayer):
 
     # Memory questions
-    belief_memory1 = models.IntegerField(doc='',
+    belief_memory1 = models.IntegerField(doc='Recalled own belief at end of round 9, in %',
                                           label='At the end of the previous/last round (Round 9), what did you '
                                                 'think were the chances (in %) that the RED URN was picked in the '
                                                 'beginning?',
                                           min=0,
                                           max=100)
-    belief_memory2 = models.IntegerField(doc='',
+    belief_memory2 = models.IntegerField(doc='Recalled own belief at end of round 8, in %',
                                           label='At the end of the second to last round (Round 8), what did you think '
                                                 'were the chances (in %) that the RED URN was picked in the '
                                                 'beginning?',
@@ -63,11 +65,14 @@ class Player(BasePlayer):
                                              [7, '41-50%'],
                                              [8, 'More than 50%']
                                          ])
-    belief_fake_blue = models.IntegerField(doc='',
+    # NOTE: the names of the next two fields do not match their questions:
+    # belief_fake_blue asks about red, belief_fake_red asks about blue.
+    # Kept as is so the data matches the original data sets.
+    belief_fake_blue = models.IntegerField(doc='Belief (%) that an uninformative ball is RED (name says blue, see note)',
                                            label='How likely is it that an uninformative ball is red? (in %)',
                                            min=0,
                                            max=100)
-    belief_fake_red = models.IntegerField(doc='',
+    belief_fake_red = models.IntegerField(doc='Belief (%) that an uninformative ball is BLUE (name says red, see note)',
                                           label='How likely is it that an uninformative ball is blue? (in %)',
                                           min=0,
                                           max=100)
@@ -82,7 +87,7 @@ class Player(BasePlayer):
                                    [4, 'Not enough information.']
                                ],
                                widget=widgets.RadioSelect)
-    crt2 = models.IntegerField(doc='CRT2 - ',
+    crt2 = models.IntegerField(doc='CRT2 - Sheep',
                                label='2. A farmer had 15 sheep and all but 8 died. How many are left?',
                                choices=[
                                    [1, '15.'],
@@ -91,7 +96,7 @@ class Player(BasePlayer):
                                    [4, 'Not enough information.']
                                ],
                                widget=widgets.RadioSelect)
-    crt3 = models.IntegerField(doc='CRT3 - ',
+    crt3 = models.IntegerField(doc='CRT3 - Emily',
                                label="3. Emily's father has three daughters. The first two are named April and May. What is the third daughter's name?",
                                choices=[
                                    [1, 'June.'],

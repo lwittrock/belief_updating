@@ -4,6 +4,8 @@ author = 'Lars Wittrock'
 
 doc = """
 This app collects feedback on the setup from participants during a pilot. Not part of the main study.
+Used in the Dec 2021 pilot of Experiment 1. Its End page tells participants to close
+the window, so it must be the last app in a session (see readme.md).
 """
 
 
@@ -35,7 +37,7 @@ class Player(BasePlayer):
     instructions_improve = models.LongStringField(doc='Improvement for instructions',
                                                   label='What do you think was unclear/ could be improved regarding the instructions?')
     # on task
-    task_clear = models.IntegerField(doc='clarity of instructions',
+    task_clear = models.IntegerField(doc='Clarity of main task',
                                      label='The main task and the way information was presented were clear to me.',
                                      choices=[
                                          [1, 'Strongly disagree.'],
@@ -44,7 +46,7 @@ class Player(BasePlayer):
                                          [4, 'Agree.'],
                                          [5, 'Strongly agree.']
                                      ])
-    task_interesting = models.IntegerField(doc='clarity of instructions',
+    task_interesting = models.IntegerField(doc='Task interesting/enjoyable',
                                            label='I thought guessing the urn was interesting/ enjoyable.',
                                            choices=[
                                                [1, 'Strongly disagree.'],
@@ -53,7 +55,7 @@ class Player(BasePlayer):
                                                [4, 'Agree.'],
                                                [5, 'Strongly agree.']
                                            ])
-    task_difficult = models.IntegerField(doc='clarity of instructions',
+    task_difficult = models.IntegerField(doc='Task (too) difficult',
                                          label="I thought guessing the urn was (too) difficult.",
                                          choices=[
                                              [1, 'Strongly disagree.'],
